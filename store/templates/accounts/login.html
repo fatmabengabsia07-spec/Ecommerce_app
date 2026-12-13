@@ -1,0 +1,127 @@
+{% extends 'store/main.html' %}
+{% load static %}
+{% block content %}
+<style>
+  body {
+    background: #0e0e0e;
+  }
+  .login-container {
+    background: #fff;
+    padding: 30px 40px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(255, 193, 7, 0.3);
+    border: 2px solid #ffc107;
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+  .login-container:hover {
+    box-shadow: 0 15px 40px rgba(255, 193, 7, 0.5);
+    border-color: #e0a800;
+  }
+  .login-header {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 30px;
+  }
+  .logo {
+    position: absolute;
+    left: 0;
+    width: 60px;
+    height: auto;
+  }
+  .login-header h2 {
+    margin: 0;
+    font-weight: 700;
+    color: #1c1c1c;
+  }
+  label {
+    font-weight: 600;
+    color: #000;
+  }
+  .form-control {
+    border: 2px solid #ffc107;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-weight: 600;
+    transition: border-color 0.3s ease;
+  }
+  .form-control:focus {
+    border-color: #e0a800;
+    box-shadow: 0 0 8px rgba(224, 168, 0, 0.5);
+  }
+  .btn-primary {
+    background-color: #ffc107;
+    border: none;
+    color: #000;
+    font-weight: 700;
+    padding: 10px 25px;
+    border-radius: 8px;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    box-shadow: 0 4px 15px rgba(255, 193, 7, 0.4);
+  }
+  .btn-primary:hover {
+    background-color: #e0a800;
+    color: #000;
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(224, 168, 0, 0.6);
+  }
+  .btn-link {
+    color: #1c1c1c;
+    font-weight: 600;
+    margin-left: 15px;
+    text-decoration: underline;
+  }
+  .btn-link:hover {
+    color: #e0a800;
+    text-decoration: none;
+  }
+  .alert {
+    border-radius: 10px;
+    font-weight: 600;
+    box-shadow: 0 3px 10px rgba(255, 193, 7, 0.3);
+  }
+  .close {
+    color: #000;
+    opacity: 0.7;
+  }
+  .close:hover {
+    opacity: 1;
+  }
+</style>
+
+<div class="row justify-content-center mt-5">
+  <div class="col-md-6 login-container">
+    <div class="login-header">
+      <img src="{% static 'images/vco.png' %}" alt="VCO Logo" class="logo">
+      <h2>Login</h2>
+    </div>
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <form method="POST" novalidate>
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="id_username">Username:</label>
+        <input id="id_username" type="text" name="username" class="form-control" required autofocus>
+      </div>
+      <div class="form-group">
+        <label for="id_password">Password:</label>
+        <input id="id_password" type="password" name="password" class="form-control" required>
+      </div>
+      <button type="submit" class="btn btn-primary">Login</button>
+      <a href="{% url 'signup' %}" class="btn btn-link">Sign up</a>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

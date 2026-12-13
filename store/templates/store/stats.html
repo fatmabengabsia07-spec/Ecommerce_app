@@ -1,0 +1,162 @@
+{% extends 'store/main.html' %}
+{% load static %}
+
+{% block content %}
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+<div class="container-fluid" style="background-color: #111; color: #fff; padding: 40px;">
+    <h2 class="text-center mb-5" data-aos="fade-down" style="font-weight: 700; color: #ffc107;">
+        📊 Admin Dashboard - Statistics
+    </h2>
+
+    <div class="row">
+        <!-- Best Customer -->
+        <div class="col-md-4" data-aos="zoom-in" data-aos-delay="100">
+            <div class="card shadow-lg border-0 mb-4" style="border-radius: 15px;">
+                <div class="card-header bg-warning text-dark fw-bold text-center" style="border-radius: 15px 15px 0 0;">
+                    ⭐ Best Customer
+                </div>
+                <div class="card-body text-dark" style="background-color: #fff; min-height: 120px;">
+                    {% if best_customer.customer__name != 'No Data' %}
+                        <p><strong>Name:</strong> {{ best_customer.customer__name }}</p>
+                        <p><strong>Total Spent:</strong> {{ best_customer.total_spent|floatformat:2 }} TND</p>
+                    {% else %}
+                        <p><strong>No data available.</strong></p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Most Sold Product -->
+        <div class="col-md-4" data-aos="zoom-in" data-aos-delay="200">
+            <div class="card shadow-lg border-0 mb-4" style="border-radius: 15px;">
+                <div class="card-header bg-warning text-dark fw-bold text-center" style="border-radius: 15px 15px 0 0;">
+                    📦 Most Sold Product
+                </div>
+                <div class="card-body text-dark" style="background-color: #fff; min-height: 120px;">
+                    {% if most_sold_product.product__name != 'No Data' %}
+                        <p><strong>Product:</strong> {{ most_sold_product.product__name }}</p>
+                        <p><strong>Total Quantity Sold:</strong> {{ most_sold_product.total_quantity }}</p>
+                    {% else %}
+                        <p><strong>No data available.</strong></p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Most Liked Product -->
+        <div class="col-md-4" data-aos="zoom-in" data-aos-delay="300">
+            <div class="card shadow-lg border-0 mb-4" style="border-radius: 15px;">
+                <div class="card-header bg-warning text-dark fw-bold text-center" style="border-radius: 15px 15px 0 0;">
+                    ❤️ Most Liked Product
+                </div>
+                <div class="card-body text-dark" style="background-color: #fff; min-height: 120px;">
+                    {% if most_liked_product.product__name != 'No Data' %}
+                        <p><strong>Product:</strong> {{ most_liked_product.product__name }}</p>
+                        <p><strong>Total Likes:</strong> {{ most_liked_product.like_count }}</p>
+                    {% else %}
+                        <p><strong>No data available.</strong></p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="row mt-5">
+        <!-- Top Customers -->
+        <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="100">
+            <div class="card shadow-lg border-0" style="border-radius: 15px;">
+                <div class="card-header bg-warning text-dark fw-bold text-center" style="border-radius: 15px 15px 0 0;">
+                    👤 Top 5 Customers
+                </div>
+                <div class="card-body" style="background-color: #fff;">
+                    <canvas id="topCustomersChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Sold Products -->
+        <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="200">
+            <div class="card shadow-lg border-0" style="border-radius: 15px;">
+                <div class="card-header bg-warning text-dark fw-bold text-center" style="border-radius: 15px 15px 0 0;">
+                    🛒 Top 5 Sold Products
+                </div>
+                <div class="card-body" style="background-color: #fff;">
+                    <canvas id="topSoldProductsChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Liked Products -->
+        <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="300">
+            <div class="card shadow-lg border-0" style="border-radius: 15px;">
+                <div class="card-header bg-warning text-dark fw-bold text-center" style="border-radius: 15px 15px 0 0;">
+                    👍 Top 5 Liked Products
+                </div>
+                <div class="card-body" style="background-color: #fff;">
+                    <canvas id="topLikedProductsChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Chart.js & AOS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+AOS.init({
+  duration: 1000,
+  once: true
+});
+
+// Charts animations
+document.addEventListener('DOMContentLoaded', function () {
+    // Line chart - Top Customers
+    new Chart(document.getElementById('topCustomersChart'), {
+        type: 'line',
+        data: {
+            labels: [{% for customer in top_customers %}'{{ customer.customer__name }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+            datasets: [{
+                label: 'Total Spent (TND)',
+                data: [{% for customer in top_customers %}{{ customer.total_spent|floatformat:2 }}{% if not forloop.last %},{% endif %}{% endfor %}],
+                borderColor: '#ff5733',
+                backgroundColor: 'rgba(255,87,51,0.2)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: { animation: { duration: 2000 } }
+    });
+
+    // Bar chart - Top Sold Products
+    new Chart(document.getElementById('topSoldProductsChart'), {
+        type: 'bar',
+        data: {
+            labels: [{% for product in top_sold_products %}'{{ product.product__name }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+            datasets: [{
+                label: 'Total Quantity Sold',
+                data: [{% for product in top_sold_products %}{{ product.total_quantity }}{% if not forloop.last %},{% endif %}{% endfor %}],
+                backgroundColor: '#007bff',
+            }]
+        },
+        options: { animation: { duration: 2000 } }
+    });
+
+    // Pie chart - Top Liked Products
+    new Chart(document.getElementById('topLikedProductsChart'), {
+        type: 'pie',
+        data: {
+            labels: [{% for product in top_liked_products %}'{{ product.product__name }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+            datasets: [{
+                data: [{% for product in top_liked_products %}{{ product.like_count }}{% if not forloop.last %},{% endif %}{% endfor %}],
+                backgroundColor: ['#ff6384','#36a2eb','#ffce56','#4bc0c0','#9966ff'],
+            }]
+        },
+        options: { animation: { animateScale: true, duration: 2000 } }
+    });
+});
+</script>
+{% endblock content %}

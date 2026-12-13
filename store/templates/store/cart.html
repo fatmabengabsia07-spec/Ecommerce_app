@@ -1,0 +1,184 @@
+{% extends 'store/main.html' %}
+{% load static %}
+{% block content %}
+<style>
+	.box-element {
+		background: #fff;
+		border: 2px solid #ffc107;
+		border-radius: 12px;
+		box-shadow: 0 6px 18px rgba(255, 193, 7, 0.25);
+		padding: 20px;
+		transition: box-shadow 0.3s ease, border-color 0.3s ease;
+	}
+
+	.box-element:hover {
+		box-shadow: 0 10px 30px rgba(255, 193, 7, 0.5);
+		border-color: #e0a800;
+	}
+
+	/* Titres du tableau en noir */
+	table th h5 {
+		color: #000 !important;
+		font-weight: 700;
+	}
+
+	/* Boutons */
+	.btn-outline-dark {
+		color: #000;
+		border-color: #000;
+		transition: background-color 0.3s ease, color 0.3s ease;
+	}
+
+	.btn-outline-dark:hover {
+		background-color: #ffc107;
+		color: #000;
+		border-color: #ffc107;
+		transform: scale(1.05);
+	}
+
+	.btn-success {
+		background-color: #ffc107;
+		border-color: #ffc107;
+		color: #000;
+		font-weight: 600;
+		transition: background-color 0.3s ease, transform 0.2s ease;
+	}
+
+	.btn-success:hover {
+		background-color: #e0a800;
+		color: #000;
+		transform: scale(1.05);
+	}
+
+	/* Lignes du panier */
+	.cart-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 12px 10px;
+		margin-bottom: 12px;
+		border-radius: 8px;
+		border: 1px solid #ffc107;
+		background: #fff;
+		box-shadow: 0 2px 8px rgba(255, 193, 7, 0.15);
+		opacity: 0;
+		transform: translateY(15px);
+		animation: fadeSlideIn 0.5s forwards;
+		color: #000; /* Texte en noir */
+		font-weight: 600;
+	}
+
+	.cart-row:nth-child(odd) {
+		background: #fffbea;
+	}
+
+	@keyframes fadeSlideIn {
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	.row-image {
+		width: 90px;
+		height: 60px;
+		object-fit: cover;
+		border-radius: 6px;
+		border: 1.5px solid #ffc107;
+		transition: transform 0.3s ease;
+	}
+
+	.cart-row:hover .row-image {
+		transform: scale(1.1);
+	}
+
+	p, h5, strong {
+		margin: 0;
+		color: #000 !important;
+		font-weight: 600;
+	}
+
+	/* Conteneur quantity: colonne centrée */
+	.cart-row > div:nth-child(4) {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.quantity {
+		display: flex;
+		align-items: center;
+		flex-direction: column;
+	}
+
+	.chg-quantity {
+		width: 18px;
+		cursor: pointer;
+		margin: 4px 0;
+		transition: transform 0.2s ease, opacity 0.3s ease;
+	}
+
+	.chg-quantity:hover {
+		transform: scale(1.3);
+		opacity: 0.85;
+	}
+
+	/* Responsive */
+	@media (max-width: 576px) {
+		.cart-row {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+		.cart-row > div {
+			margin-bottom: 8px;
+		}
+	}
+</style>
+
+<div class="row">
+	<div class="col-lg-12">
+		<div class="box-element">
+			<a class="btn btn-outline-dark" href="{% url 'store' %}">&#x2190; Continue Shopping</a>
+			<br><br>
+			<table class="table mb-0">
+				<tr>
+					<th><h5>Items: <strong>{{ order.get_cart_items }}</strong></h5></th>
+					<th><h5>Total: <strong>{{ order.get_cart_total|floatformat:2 }} TND</strong></h5></th>
+					<th>
+						<a style="float:right; margin:5px;" class="btn btn-success" href="{% url 'checkout' %}">Checkout</a>
+					</th>
+				</tr>
+			</table>
+		</div>
+
+		<br>
+
+		<div class="box-element">
+			<div class="cart-row" style="font-weight: 700; background:#fffbea; border-color:#e0a800;">
+				<div style="flex:2"></div>
+				<div style="flex:2"><strong>Item</strong></div>
+				<div style="flex:1"><strong>Price</strong></div>
+				<div style="flex:1"><strong>Quantity</strong></div>
+				<div style="flex:1"><strong>Total</strong></div>
+			</div>
+
+			{% for item in items %}
+			<div class="cart-row" style="animation-delay: 0.1s;">
+				<div style="flex:2"><img class="row-image" src="{{ item.product.imageURL }}"></div>
+				<div style="flex:2"><p>{{ item.product.name }}</p></div>
+				<div style="flex:1"><p>{{ item.product.price|floatformat:2 }} TND</p></div>
+				<div style="flex:1">
+					<p class="quantity">{{ item.quantity }}</p>
+					<div class="quantity">
+						<img data-product="{{ item.product.id }}" data-action="add" class="chg-quantity update-cart" src="{% static 'images/arrow-up.png' %}">
+						<img data-product="{{ item.product.id }}" data-action="remove" class="chg-quantity update-cart" src="{% static 'images/arrow-down.png' %}">
+					</div>
+				</div>
+				<div style="flex:1"><p>{{ item.get_total|floatformat:2 }} TND</p></div>
+			</div>
+			{% endfor %}
+		</div>
+	</div>
+</div>
+{% endblock content %}

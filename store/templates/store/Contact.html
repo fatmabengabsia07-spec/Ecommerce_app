@@ -1,0 +1,145 @@
+{% extends 'store/main.html' %}
+{% load static %}
+{% block content %}
+<title>Contact Us</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+  .contact-container {
+    max-width: 1000px;
+    margin: 40px auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 25px;
+    font-family: 'Arial', sans-serif;
+  }
+
+  .contact-card {
+    background-color: #ffffff;
+    border: 2px solid #17a2b8;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    transition: all 0.4s ease-in-out;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .contact-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 8px 20px rgba(23, 162, 184, 0.4);
+    border-color: #138496;
+  }
+
+  .contact-card h4 {
+    color: #17a2b8;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+
+  .contact-card a {
+    display: inline-block;
+    color: #000;
+    text-decoration: none;
+    font-weight: bold;
+    margin-top: 8px;
+    padding: 6px 12px;
+    border: 2px solid #17a2b8;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+  }
+
+  .contact-card a:hover {
+    background-color: #17a2b8;
+    color: #fff;
+  }
+
+  .contact-card p {
+    margin: 10px 0 0 0;
+    font-size: 14px;
+    color: #555;
+  }
+
+  form.contact-form {
+    grid-column: 1 / -1;
+    background-color: #ffffff;
+    border: 2px solid #ffc107;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  form.contact-form input,
+  form.contact-form textarea,
+  form.contact-form button {
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+  }
+
+  form.contact-form button {
+    background-color: #ffc107;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  form.contact-form button:hover {
+    background-color: #e0a800;
+    color: #fff;
+  }
+</style>
+
+<div class="contact-container">
+
+  <!-- Phone Card -->
+  <div class="contact-card">
+    <h4>📞 Phone</h4>
+    <p>Call us directly</p>
+    <a href="tel:+21672220047">+216 72 220 047</a>
+  </div>
+
+  <!-- Email Card -->
+  <div class="contact-card">
+    <h4>📧 Email</h4>
+    <p>Send us an email</p>
+    <a href="mailto:video_orangers@yahoo.fr">video_orangers@yahoo.fr</a>
+  </div>
+
+  <!-- WhatsApp Card -->
+  <div class="contact-card">
+    <h4>💬 WhatsApp</h4>
+    <p>Chat with us on WhatsApp</p>
+    <a href="https://wa.me/21672220047" target="_blank">Start Chat</a>
+  </div>
+
+  <!-- Social Media Card -->
+  <div class="contact-card">
+    <h4>🌐 Social Media</h4>
+    <p>Follow us online</p>
+    <a href="https://www.facebook.com/vco.nabeul" target="_blank">Facebook</a>
+    <a href="https://www.instagram.com/vco_nabeul/" target="_blank">Instagram</a>
+  </div>
+
+  <!-- Contact Form Card -->
+  <div class="contact-card" style="grid-column: 1 / -1;">
+    <h4>❓ Ask a Question</h4>
+    <p>Send us your question</p>
+    <form class="contact-form">
+      <textarea 
+        name="question"
+        placeholder="Write your question here..." 
+        rows="4"
+      ></textarea>
+      <button type="submit">Send</button>
+    </form>
+  </div>
+
+</div>
+{% endblock %}
+cdnjs.cloudflare.com

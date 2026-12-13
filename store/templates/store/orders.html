@@ -1,0 +1,292 @@
+{% extends 'store/main.html' %}
+{% block content %}
+<style>
+  .box-element {
+    background-color: #fff;
+    color: #000;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  }
+
+  .box-element h3,
+  .box-element p,
+  .box-element th,
+  .box-element td {
+    color: #000 !important;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+  }
+
+  th, td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+  }
+
+  th {
+    background-color: #e0a800;
+    font-weight: bold;
+  }
+
+  tr {
+    background-color: #f8e1a4;
+  }
+
+  tr:hover {
+    background-color: #f0d39a;
+  }
+
+  .order-details {
+    background-color: #fff;
+    margin-top: 10px;
+    padding-left: 20px;
+  }
+
+  .order-details ul {
+    list-style-type: none;
+    padding: 0;
+  }
+
+  .order-details li {
+    margin-bottom: 5px;
+  }
+
+  .order-images {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .order-images img {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    transition: transform 0.2s;
+  }
+
+  .order-images img:hover {
+    transform: scale(1.1);
+  }
+
+  .delete-btn {
+    background-color: #ff6b6b;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  .delete-btn:hover {
+    background-color: #ff4d4d;
+  }
+
+  /* Modal styles */
+  .modal-custom {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.8));
+  }
+
+  .modal-content-custom {
+    background: #fff;
+    margin: 5% auto;
+    padding: 20px;
+    border: 2px solid #e0a800;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 500px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+  }
+
+  .close {
+    color: #888;
+    position: absolute;
+    top: 12px;
+    right: 20px;
+    font-size: 30px;
+    cursor: pointer;
+  }
+
+  .close:hover {
+    color: #000;
+  }
+
+  #deleteOrderModal p {
+    font-size: 16px;
+    color: #333;
+    margin-bottom: 20px;
+  }
+
+  #deleteOrderModal strong {
+    color: #e0a800;
+  }
+
+  .button-group {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .btn-outline-secondary {
+    border-color: #e0a800;
+    color: #e0a800;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 14px;
+  }
+
+  .btn-outline-secondary:hover {
+    background-color: #e0a800;
+    color: #fff;
+  }
+
+  .btn-outline-danger {
+    border-color: #ff6b6b;
+    color: #ff6b6b;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 14px;
+  }
+
+  .btn-outline-danger:hover {
+    background-color: #ff6b6b;
+    color: #fff;
+  }
+</style>
+
+<div class="row">
+  <div class="col-lg-12">
+    <div class="box-element">
+      <h3>List of Orders</h3>
+      <hr>
+      {% if orders %}
+        <table>
+          <thead>
+            <tr>
+              <th>ID Commande</th>
+              <th>Client</th>
+              <th>phone</th>
+              <th>Date</th>
+              <th>Total</th>
+              <th>Articles</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+              <tr>
+                <td>#{{ order.id }}</td>
+                <td>{{ order.customer.name|default:"Invité" }}</td>
+                <td>
+                {% if order.phone %}
+                  {{ order.phone }}
+                {% else %}
+                  N/A
+                {% endif %}
+              </td>
+
+                <td>{{ order.date_ordered|date:"d/m/Y H:i" }}</td>
+                <td>{{ order.get_cart_total|floatformat:2 }} TND</td>
+                <td>{{ order.get_cart_items }}</td>
+                <td>
+                  <form class="delete-order-form" data-order-id="{{ order.id }}" data-order-name="#{{ order.id }}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="button" class="delete-btn">Delete</button>
+                  </form>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="7" class="order-details">
+                  <strong>Details:</strong>
+                  <ul>
+                    {% for item in order.orderitem_set.all %}
+                      <li>
+                        {{ item.product.name }} - {{ item.quantity }} x {{ item.product.price|floatformat:2 }} TND = {{ item.get_total|floatformat:2 }} TND
+                        {% if item.note %}
+                          <br><strong>Note :</strong> {{ item.note }}
+                        {% endif %}
+                        {% if item.images.exists %}
+                          <div class="order-images">
+                            {% for image in item.images.all %}
+                              <a href="{{ image.image.url }}" target="_blank">
+                                <img src="{{ image.image.url }}" alt="Image produit">
+                              </a>
+                            {% endfor %}
+                          </div>
+                        {% endif %}
+                      </li>
+                    {% endfor %}
+                  </ul>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p>Aucune commande trouvée.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Modal for deletion confirmation -->
+<div id="deleteOrderModal" class="modal-custom">
+  <div class="modal-content-custom">
+    <span class="close" id="deleteOrderClose">&times;</span>
+    <h3>Confirm deletion</h3>
+    <p>Do you really want to delete  <strong id="deleteOrderName"></strong> ? This will indicate that it has been delivered.</p>
+    <div class="button-group">
+      <button class="btn-outline-secondary" id="cancelDeleteOrder">Cancel</button>
+      <form id="deleteOrderForm" action="" method="POST" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn-outline-danger">Delete</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  const deleteOrderModal = document.getElementById("deleteOrderModal");
+  const deleteOrderClose = document.getElementById("deleteOrderClose");
+  const cancelDeleteOrder = document.getElementById("cancelDeleteOrder");
+  const deleteOrderForm = document.getElementById("deleteOrderForm");
+  const deleteOrderName = document.getElementById("deleteOrderName");
+
+  document.querySelectorAll(".delete-btn").forEach(button => {
+    button.addEventListener("click", () => {
+      const form = button.closest(".delete-order-form");
+      const orderId = form.getAttribute("data-order-id");
+      const orderName = form.getAttribute("data-order-name");
+      deleteOrderForm.action = `/delete_order/${orderId}/`;
+      deleteOrderName.textContent = orderName;
+      deleteOrderModal.style.display = "block";
+    });
+  });
+
+  deleteOrderClose.onclick = () => deleteOrderModal.style.display = "none";
+  cancelDeleteOrder.onclick = () => deleteOrderModal.style.display = "none";
+  window.addEventListener("click", (event) => {
+    if (event.target == deleteOrderModal) deleteOrderModal.style.display = "none";
+  });
+</script>
+{% endblock %}

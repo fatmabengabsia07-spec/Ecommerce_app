@@ -1,0 +1,54 @@
+{% extends 'store/main.html' %}
+{% load static %}
+{% block content %}
+
+<div class="container mt-5">
+    <h2 class="text-warning text-center mb-4">About Us</h2>
+    <div class="card shadow-lg p-4 border-0" style="border-radius: 15px;">
+        <p class="lead text-muted">
+            Welcome to <strong>Vidéo Club Les Orangers</strong>!
+            We offer a wide selection of products and services to meet our customers' needs.
+        </p>
+        <hr>
+        <h5 class="text-warning">Our Location</h5>
+        <div id="map" style="height:400px; width:100%; border-radius: 12px; border:2px solid #ffc107;"></div>
+    </div>
+</div>
+
+<!-- Google Maps Script -->
+<script>
+  function initMap() {
+    // Exact coordinates of Vidéo Club Les Orangers (Nabeul)
+    var location = { lat: 36.45458, lng: 10.72687 };
+
+    // Create the map
+    var map = new google.maps.Map(document.getElementById("map"), {
+      zoom: 17,
+      center: location,
+    });
+
+    // Add a marker
+    var marker = new google.maps.Marker({
+      position: location,
+      map: map,
+      title: "Vidéo Club Les Orangers"
+    });
+
+    // Info window with yellow background
+    var infowindow = new google.maps.InfoWindow({
+      content: '<div style="color: #000; background-color: #ffc107; padding: 8px; border-radius: 6px;">' +
+               '<strong>Vidéo Club Les Orangers</strong><br>' +
+               '42 Rue Sakiet Sidi Youssef, Sidi Achour, Nabeul 8000' +
+               '</div>'
+    });
+
+    // Open the info window automatically
+    infowindow.open(map, marker);
+  }
+</script>
+
+<!-- Load Google Maps API -->
+<script async
+    src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB2Mmd4kAsBJbbVP55kO74FJcsRUJ3Bxw0&callback=initMap">
+</script>
+{% endblock %}

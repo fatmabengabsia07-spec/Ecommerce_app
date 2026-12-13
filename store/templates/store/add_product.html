@@ -1,0 +1,191 @@
+{% extends 'store/main.html' %}
+{% load static %}
+{% block content %}
+<style>
+  body {
+    background: #0e0e0e;
+  }
+
+  .add-product-container {
+    background: #fff;
+    padding: 30px 40px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(255, 193, 7, 0.3);
+    border: 2px solid #ffc107;
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+
+  .add-product-container:hover {
+    box-shadow: 0 15px 40px rgba(255, 193, 7, 0.5);
+    border-color: #e0a800;
+  }
+
+  .form-header {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 30px;
+  }
+
+  .form-header h2 {
+    margin: 0;
+    font-weight: 700;
+    color: #000;
+  }
+
+  label {
+    font-weight: 600;
+    color: #000;
+    margin-right: 10px;
+    min-width: 120px;
+  }
+
+  label[for="id_image"] {
+    color: #000 !important;
+  }
+
+  .form-group {
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+  }
+
+  .form-control {
+    border: 2px solid #ffc107;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-weight: 600;
+    transition: border-color 0.3s ease;
+    flex: 1;
+  }
+
+  .form-control:focus {
+    border-color: #e0a800;
+    box-shadow: 0 0 8px rgba(224, 168, 0, 0.5);
+  }
+
+  /* Style for file input field */
+  input[type="file"] {
+    color: #000 !important;
+    background-color: #fff !important;
+    border: 2px solid #ffc107;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-weight: 600;
+    width: 100%;
+  }
+
+  .custom-file-input::-webkit-file-upload-button {
+    visibility: hidden;
+  }
+
+  .custom-file-label::after {
+    content: "Choisir un fichier";
+  }
+
+  .custom-file-label {
+    border: 2px solid #ffc107;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-weight: 600;
+    color: #000 !important;
+    background-color: #fff;
+    flex: 1;
+  }
+
+  .custom-file-input:focus + .custom-file-label {
+    border-color: #e0a800;
+    box-shadow: 0 0 8px rgba(224, 168, 0, 0.5);
+  }
+
+  input[type="checkbox"] {
+    margin: 0;
+    transform: scale(1.5);
+  }
+
+  .checkbox-wrapper {
+    display: flex;
+    align-items: center;
+  }
+
+  .btn-primary {
+    background-color: #ffc107;
+    border: none;
+    color: #000;
+    font-weight: 700;
+    padding: 10px 25px;
+    border-radius: 8px;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    box-shadow: 0 4px 15px rgba(255, 193, 7, 0.4);
+  }
+
+  .btn-primary:hover {
+    background-color: #e0a800;
+    color: #000;
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(224, 168, 0, 0.6);
+  }
+
+  .alert {
+    color: #000;
+    border-radius: 10px;
+    font-weight: 600;
+    box-shadow: 0 3px 10px rgba(255, 193, 7, 0.3);
+  }
+
+  .close {
+    color: #000;
+    opacity: 0.7;
+  }
+
+  .close:hover {
+    color: #000;
+    opacity: 1;
+  }
+</style>
+
+<div class="row justify-content-center mt-5">
+  <div class="col-md-6 add-product-container">
+    <div class="form-header">
+      <h2>Add Product</h2>
+    </div>
+
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="id_name">Product Name:</label>
+        {{ form.name }}
+      </div>
+      <div class="form-group">
+        <label for="id_price">Price:</label>
+        {{ form.price }}
+      </div>
+      <div class="form-group">
+        <label for="id_digital">Digital Product:</label>
+        <div class="checkbox-wrapper">
+          {{ form.digital }}
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="id_image">Product Image:</label>
+        {{ form.image }}
+      </div>
+      <button type="submit" class="btn btn-primary">Add Product</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

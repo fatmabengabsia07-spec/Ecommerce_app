@@ -1,0 +1,324 @@
+{% extends 'store/main.html' %}
+{% load static %}
+{% block content %}
+
+<style>
+    .product-card {
+        background-color: #ffffff;
+        border: 2px solid #ffc107;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+        transition: all 0.4s ease-in-out;
+        margin-bottom: 20px;
+        height: 100%;
+    }
+
+    .product-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 8px 20px rgba(255, 193, 7, 0.4);
+        border-color: #e0a800;
+    }
+
+    .product-card img.thumbnail {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        border-bottom: 2px solid #ffc107;
+        transition: transform 0.3s ease;
+    }
+
+    .product-card:hover img.thumbnail {
+        transform: scale(1.03);
+    }
+
+    .product-body {
+        padding: 10px;
+        text-align: center;
+    }
+
+    .product-card h6 {
+        color: #ffc107;
+        font-weight: bold;
+        font-size: 15px;
+        margin-bottom: 8px;
+    }
+
+    .product-card h4 {
+        color: #000;
+        font-weight: bold;
+        font-size: 16px;
+        margin: 0;
+    }
+
+    .product-card .btn {
+        margin: 3px 2px;
+        padding: 4px 10px;
+        font-size: 13px;
+    }
+
+    .btn-outline-secondary {
+        border-color: #ffc107;
+        color: #ffc107;
+    }
+
+    .btn-outline-secondary:hover {
+        background-color: #ffc107;
+        color: #000;
+    }
+
+    .btn-outline-success {
+        border-color: #28a745;
+        color: #28a745;
+    }
+
+    .btn-outline-success:hover {
+        background-color: #28a745;
+        color: #fff;
+    }
+
+    .modal-custom {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.8));
+    }
+
+    .modal-content-custom {
+        background: #fff;
+        margin: 5% auto;
+        padding: 25px 30px;
+        border: 2px solid #ffc107;
+        border-radius: 20px;
+        width: 90%;
+        max-width: 500px;
+        text-align: center;
+        position: relative;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .modal-content-custom img {
+        width: 100%;
+        height: auto;
+        border-radius: 15px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .close {
+        color: #888;
+        position: absolute;
+        top: 12px;
+        right: 20px;
+        font-size: 30px;
+        cursor: pointer;
+    }
+
+    .close:hover {
+        color: #000;
+    }
+
+    #modalName {
+        color: #1c1c1c;
+        font-size: 22px;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    #modalPrice {
+        color: #ffc107;
+        font-size: 20px;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .like-btn {
+        border: none;
+        background: none;
+        cursor: pointer;
+        font-size: 28px;
+        color: #ccc;
+        transition: color 0.3s ease;
+    }
+
+    .like-btn.liked {
+        color: #ff3e3e;
+    }
+</style>
+
+<div class="container">
+    <h2 class="text-warning text-center my-4">My favorite articles</h2>
+    {% if products %}
+    <div class="row">
+        {% for product in products %}
+        <div class="col-lg-4 col-md-6 col-sm-12 d-flex mb-4">
+            <div class="product-card w-100">
+                <img class="thumbnail" src="{{ product.imageURL }}" alt="{{ product.name }}">
+                <div class="product-body">
+                    <h6>{{ product.name }}</h6>
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <button data-product="{{ product.id }}" data-action="add" class="btn btn-outline-secondary update-cart">Add to Cart</button>
+                            <button class="btn btn-outline-success view-btn"
+                                    data-name="{{ product.name }}"
+                                    data-price="{{ product.price }}"
+                                    data-image="{{ product.imageURL }}"
+                                    data-product="{{ product.id }}">
+                                View
+                            </button>
+                        </div>
+                        <h4>{{ product.price }} TND</h4>
+                    </div>
+                    <button class="like-btn mt-2 liked" data-product-id="{{ product.id }}">&#10084;</button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center my-5">
+        <h4 class="text-muted">Vous n'avez aucun article favori.</h4>
+        <a href="{% url 'store' %}" class="btn btn-warning">Retourner au magasin</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Modal for product details -->
+<div id="productModal" class="modal-custom">
+    <div class="modal-content-custom">
+        <span class="close">&times;</span>
+        <img id="modalImage" src="" alt="Product">
+        <h4 id="modalName"></h4>
+        <p><span id="modalPrice"></span> <span style="color: #ffc107;">TND</span></p>
+        <button class="like-btn" id="likeButton" data-product-id="">&#10084;</button>
+    </div>
+</div>
+
+<script>
+    var user = '{{ request.user|safe }}'; // Define user variable for cart.js
+
+    const modal = document.getElementById("productModal");
+    const modalImg = document.getElementById("modalImage");
+    const modalName = document.getElementById("modalName");
+    const modalPrice = document.getElementById("modalPrice");
+    const likeButton = document.getElementById("likeButton");
+    const closeModal = document.querySelector(".close");
+
+    document.querySelectorAll(".view-btn").forEach(button => {
+        button.addEventListener("click", () => {
+            const name = button.getAttribute("data-name");
+            const price = button.getAttribute("data-price");
+            const image = button.getAttribute("data-image");
+            const productId = button.getAttribute("data-product");
+
+            modalImg.src = image;
+            modalName.textContent = name;
+            modalPrice.textContent = price;
+            likeButton.setAttribute("data-product-id", productId);
+            modal.style.display = "block";
+
+            // Check if the product is liked
+            fetch(`/is_liked/${productId}/`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! Status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.liked) {
+                        likeButton.classList.add("liked");
+                    } else {
+                        likeButton.classList.remove("liked");
+                    }
+                })
+                .catch(error => {
+                    console.error("Error checking like status:", error);
+                });
+        });
+    });
+
+    closeModal.onclick = () => {
+        modal.style.display = "none";
+    };
+
+    window.onclick = (event) => {
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    };
+
+    document.querySelectorAll(".like-btn").forEach(button => {
+        button.addEventListener("click", () => {
+            const productId = button.getAttribute("data-product-id");
+            console.log("Sending product_id:", productId);
+
+            fetch("/toggle_like/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": getCookie("csrftoken")
+                },
+                body: JSON.stringify({ product_id: productId })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log("Response data:", data);
+                if (data.liked) {
+                    button.classList.add("liked");
+                } else {
+                    button.classList.remove("liked");
+                    // Remove the product card from the page
+                    button.closest(".product-card").parentElement.remove();
+                }
+            })
+            .catch(error => {
+                console.error("Error toggling like:", error);
+            });
+        });
+    });
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== "") {
+            const cookies = document.cookie.split(";");
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + "=")) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // Update cart count dynamically
+    function updateCartCount() {
+        fetch('/cart/', {
+            method: 'GET'
+        })
+        .then(response => response.text())
+        .then(html => {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const cartTotal = doc.querySelector('#cart-total').textContent;
+            document.querySelector('#cart-total').textContent = cartTotal;
+        })
+        .catch(error => {
+            console.error('Error updating cart count:', error);
+        });
+    }
+</script>
+{% endblock content %}
